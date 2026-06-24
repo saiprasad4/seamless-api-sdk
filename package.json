@@ -1,0 +1,58 @@
+{
+  "name": "@saiprasad4/seamless-api-sdk",
+  "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Unofficial, typed, zero-dependency TypeScript SDK for the Seamless.AI public API — search contacts/companies, run async email research, parse credit & rate-limit headers.",
+  "keywords": [
+    "seamless",
+    "seamless.ai",
+    "seamless-ai",
+    "b2b",
+    "lead-enrichment",
+    "contact-enrichment",
+    "sales-intelligence",
+    "prospecting",
+    "sdk",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Saiprasad Shankar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saiprasad4/seamless-api-sdk.git"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
