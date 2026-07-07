@@ -1,8 +1,8 @@
 # @saiprasad4/seamless-api-sdk
 
-A small, typed, **zero-dependency** TypeScript SDK for the [Seamless.AI](https://seamless.ai) public API.
+A small, typed, zero-dependency TypeScript SDK for the [Seamless.AI](https://seamless.ai) public API.
 
-Search contacts and companies, run the asynchronous email-research (reveal) flow, and read credit & rate-limit headers — without re-learning the API's undocumented quirks.
+Search contacts and companies, run the asynchronous email-research (reveal) flow, and read credit and rate-limit headers, without re-learning the API's undocumented quirks.
 
 > **Unofficial & community-maintained.** Not affiliated with, endorsed by, or sponsored by Seamless.AI, Inc. "Seamless.AI" is a trademark of its respective owner. This package only calls the documented public API on your behalf, using your own API key.
 
@@ -12,12 +12,12 @@ Search contacts and companies, run the asynchronous email-research (reveal) flow
 
 The Seamless public API has a few traps that cost real time to discover:
 
-- It authenticates with a bare **`Token:` header**, not `Authorization: Bearer`.
-- Email reveal is **two-phase and asynchronous**: a free `search` returns `searchResultId`s, then a paid `research` call returns `requestId`s you must **poll** until the email resolves.
-- Responses mix **camelCase and snake_case**, and records arrive under different envelope keys (`contacts` / `results` / `data`).
-- Credit balance and rate-limit state live in **response headers** (`X-PublicAPI-Credits`, `X-RateLimit-*`), not the body.
+- It authenticates with a bare `Token:` header, not `Authorization: Bearer`.
+- Email reveal is two-phase and asynchronous: a free `search` returns `searchResultId`s, then a paid `research` call returns `requestId`s you poll until the email resolves.
+- Responses mix camelCase and snake_case, and records arrive under different envelope keys (`contacts`, `results`, `data`).
+- Credit balance and rate-limit state live in response headers (`X-PublicAPI-Credits`, `X-RateLimit-*`), not the body.
 
-This SDK encapsulates all of that behind a clean, fully-typed surface, and degrades gracefully when the vendor renames a field (every result keeps the untouched `raw` record).
+The SDK wraps all of that behind a typed surface. When the vendor renames a field, every result still carries the untouched `raw` record, so nothing drops silently.
 
 ## Install
 
@@ -25,7 +25,7 @@ This SDK encapsulates all of that behind a clean, fully-typed surface, and degra
 npm install @saiprasad4/seamless-api-sdk
 ```
 
-Requires **Node ≥ 18** (uses the global `fetch`). Works in any modern runtime with `fetch` (Deno, Bun, edge); you can also inject your own via `options.fetch`.
+Requires Node 18 or newer (uses the global `fetch`). Works in any modern runtime with `fetch` (Deno, Bun, edge); you can also inject your own via `options.fetch`.
 
 ## Quick start
 
@@ -35,7 +35,7 @@ import { SeamlessClient } from '@saiprasad4/seamless-api-sdk';
 const client = new SeamlessClient();
 const apiKey = process.env.SEAMLESS_API_KEY!;
 
-// 1) Free search — find marketing decision-makers at Indian D2C brands
+// 1) Free search: find marketing decision-makers at Indian D2C brands
 const page = await client.searchContacts(apiKey, {
   jobTitle: ['Head of Marketing', 'CMO', 'Marketing Manager'],
   contactCountry: ['India'],
@@ -45,7 +45,7 @@ const page = await client.searchContacts(apiKey, {
 
 console.log(`Found ${page.data.results.length} contacts, ${page.creditsRemaining} credits left`);
 
-// 2) Paid reveal — research + poll until emails resolve, in one call
+// 2) Paid reveal: research and poll until emails resolve, in one call
 const revealed = await client.researchAndWait(
   apiKey,
   page.data.results.map((c) => c.searchResultId),
@@ -73,7 +73,7 @@ const res = await client.searchContacts(pool.next(), filters);
 if ((res.creditsRemaining ?? Infinity) < 50) pool.retire(/* current key */);
 ```
 
-> Use one key per Seamless account and stay within your plan's terms. This SDK ships **no** credit-multiplying behavior; rotation policy is yours to define responsibly.
+> Use one key per Seamless account and stay within your plan's terms. This SDK ships no credit-multiplying behavior; rotation policy is yours to define responsibly.
 
 ## Error handling
 
@@ -81,8 +81,8 @@ Every failure is a `SeamlessError` subclass, so you can branch precisely:
 
 ```ts
 import {
-  SeamlessAuthError,        // 401/403 — key invalid or out of permission
-  SeamlessRateLimitError,   // 429 — has .retryAfterMs
+  SeamlessAuthError,        // 401/403: key invalid or out of permission
+  SeamlessRateLimitError,   // 429: has .retryAfterMs
   SeamlessApiError,         // other 4xx/5xx
   SeamlessNetworkError,     // network failure / timeout (no response)
 } from '@saiprasad4/seamless-api-sdk';
@@ -96,7 +96,7 @@ try {
 }
 ```
 
-Transient failures (429, 5xx, network/timeout) are **retried automatically** with linear backoff (`maxRetries`, default 3); auth and other 4xx errors are terminal and never retried.
+Transient failures (429, 5xx, network/timeout) are retried automatically with linear backoff (`maxRetries`, default 3). Auth and other 4xx errors are terminal and never retried.
 
 ## API
 
@@ -123,7 +123,7 @@ All result objects include a `raw: Record<string, unknown>` with the untouched v
 
 ## Status & contributing
 
-`v0.x` — the search → research → poll core is covered by tests against a mocked transport. Field names follow the public docs; if you hit a response shape the mappers miss, the data is still in `raw`, and a PR adding the candidate key is welcome.
+`v0.x`. The search, research and poll core is covered by tests against a mocked transport. Field names follow the public docs. If you hit a response shape the mappers miss, the data is still in `raw`, and a PR adding the candidate key is welcome.
 
 ## License
 
