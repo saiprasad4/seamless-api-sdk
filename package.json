@@ -1,10 +1,10 @@
 {
   "name": "@saiprasad4/seamless-api-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publishConfig": {
     "access": "public"
   },
-  "description": "Unofficial, typed, zero-dependency TypeScript SDK for the Seamless.AI public API — search contacts/companies, run async email research, parse credit & rate-limit headers.",
+  "description": "Unofficial, typed, zero-dependency TypeScript SDK for the Seamless.AI public API. Search contacts and companies, run async email research, and parse credit and rate-limit headers.",
   "keywords": [
     "seamless",
     "seamless.ai",
